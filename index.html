@@ -51,12 +51,12 @@ img.pv{max-width:100%;border-radius:10px;margin-top:8px;display:none}
 <select id="kond"><option>Masih berlangsung</option><option>Sudah mereda</option><option>Sudah selesai/surut</option></select>
 
 <h2 style="margin-top:20px">Lokasi</h2>
-<div class="g"><div><label>Kecamatan</label><input id="kec" list="dkec"></div><div><label>Desa/Gampong</label><input id="desa" list="ddesa"></div></div><datalist id="dkec"></datalist><datalist id="ddesa"></datalist><div class="st" id="wst">Terisi otomatis saat memakai lokasi saya. Bisa dipilih atau diketik manual.</div>
-<label>Dusun/lorong/patokan <small>(boleh dikosongkan)</small></label><input id="alamat">
-<label>Titik koordinat</label>
+<label>Ambil titik koordinat <small>(dilakukan dulu, kecamatan dan gampong terisi otomatis)</small></label>
 <div class="row"><button type="button" class="b" id="gps">📍 Pakai lokasi saya sekarang</button><span class="st" id="gst">Belum dipilih</span></div>
 <div class="g"><div><label>Lintang <small>(lat)</small></label><input id="lat" inputmode="decimal" placeholder="mis. 2.2840"></div><div><label>Bujur <small>(lng)</small></label><input id="lng" inputmode="decimal" placeholder="mis. 97.9200"></div></div>
 <div class="st" id="mapl"></div><div id="mapbox" class="hide"><iframe id="mapf" title="Peta lokasi saat ini" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:260px;border:1px solid var(--bd);border-radius:12px;margin-top:8px"></iframe><div class="st">Peta menunjukkan titik lokasi yang terisi. Jika peta kosong, periksa sinyal internet atau buka tautan di atas.</div></div>
+<div class="g"><div><label>Kecamatan</label><input id="kec" list="dkec"></div><div><label>Desa/Gampong</label><input id="desa" list="ddesa"></div></div><datalist id="dkec"></datalist><datalist id="ddesa"></datalist><div class="st" id="wst">Terisi otomatis dari titik koordinat di atas. Bisa dipilih atau diketik manual.</div>
+<label>Dusun/lorong/patokan <small>(boleh dikosongkan)</small></label><input id="alamat">
 
 <h2 style="margin-top:20px">Dampak</h2>
 <div class="g">
@@ -77,7 +77,7 @@ img.pv{max-width:100%;border-radius:10px;margin-top:8px;display:none}
 
 <h2 style="margin-top:20px">Pelapor</h2>
 <div class="g"><div><label>Nama pelapor</label><input id="nama"></div><div><label>Jabatan</label><input id="jab" placeholder="Kepala desa, Camat, Linmas…"></div></div>
-<label>Nomor WhatsApp <small>(untuk verifikasi petugas)</small></label><input id="wa" inputmode="tel">
+<label>Nomor WhatsApp <small>(untuk dihubungi petugas)</small></label><input id="wa" inputmode="tel">
 <input class="hp" tabindex="-1" id="web" aria-hidden="true">
 <label class="ck"><input type="checkbox" id="ok"><span>Saya personil desa/kecamatan yang berwenang dan menyatakan data di atas sesuai kondisi di lapangan.</span></label>
 <div class="st" id="msg"></div>
@@ -87,7 +87,7 @@ img.pv{max-width:100%;border-radius:10px;margin-top:8px;display:none}
 <div id="hist" class="hide">
 <div class="row" style="margin-bottom:12px"><button class="b sm" id="csv">⬇️ Unduh CSV</button><button class="b sm" id="clr">🗑️ Hapus semua</button></div>
 <div id="list"></div>
-<p class="st">Laporan tersimpan di perangkat ini. Setelah menyimpan, kirim ke posko/BPBD lewat tombol WhatsApp atau unduh CSV.</p>
+<p class="st">Laporan dikirim otomatis ke petugas dan diverifikasi di Google Sheet. Bila sinyal buruk, laporan terkirim sendiri saat internet kembali.</p>
 </div>
 </div>
 
@@ -111,15 +111,21 @@ function fillKec(){$("dkec").innerHTML=Object.keys(WIL).map(function(k){return '
 function fillDesa(){var k=Object.keys(WIL).filter(function(x){return nz(x)==nz($("kec").value)})[0],a=k?WIL[k]:[].concat.apply([],Object.keys(WIL).map(function(x){return WIL[x]}));$("ddesa").innerHTML=a.map(function(d){return '<option value="'+d+'">'}).join("")}
 fillKec();fillDesa();$("kec").oninput=$("kec").onchange=fillDesa;
 function autoWil(la,ln){var w=$("wst");w.className="st";w.textContent="Mencari kecamatan dan gampong…";
-fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=id&lat="+la+"&lon="+ln).then(function(r){return r.json()}).then(function(j){var a=j.address||{},v=[a.village,a.hamlet,a.suburb,a.neighbourhood,a.city_district,a.subdistrict,a.municipality,a.county,a.town].map(nz).filter(Boolean),kk=null,dd=null;
-Object.keys(WIL).forEach(function(k){if(!kk&&v.indexOf(nz(k))>-1)kk=k});
-var pool=kk?[kk]:Object.keys(WIL);pool.forEach(function(k){WIL[k].forEach(function(d){if(!dd&&v.indexOf(nz(d))>-1){dd=d;if(!kk)kk=k}})});
-if(!kk&&!dd){var raw=a.village||a.suburb||a.hamlet||"",kr=a.subdistrict||a.city_district||a.municipality||"";if(raw)$("desa").value=raw;if(kr)$("kec").value=kr.replace(/^Kecamatan\s+/i,"");fillDesa();w.className="st";w.textContent=(raw||kr)?"Terisi dari peta, mohon periksa kembali.":"Wilayah tidak dikenali. Pilih atau ketik manual.";return}
-if(kk)$("kec").value=kk;if(dd)$("desa").value=dd;fillDesa();w.className="st ok";w.textContent="Terisi otomatis: "+(dd?"Gampong "+dd+", ":"")+"Kec. "+kk+". Periksa kembali bila perlu."}).catch(function(){w.className="st er";w.textContent="Pengisian otomatis gagal (butuh internet). Pilih atau ketik manual."})}
-var SHEET_URL="https://script.google.com/macros/s/AKfycbwtujwtPOVYvLgqiKehJ8rjeYAUq_Wbufe3gbs3Qj_HVwmggmhmgK8VtPVPmYg8kQvS/exec",SECRET="Bencana1234",busy=false;
+fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=id&lat="+la+"&lon="+ln).then(function(r){return r.json()}).then(function(j){
+var a=j.address||{},sk={country:1,country_code:1,postcode:1,state:1,region:1},v=Object.keys(a).filter(function(k){return !sk[k]&&k.indexOf("ISO")<0}).map(function(k){return nz(a[k])}).filter(Boolean);
+function has(n){n=nz(n);return n.length>2&&v.some(function(x){return x==n||(n.length>4&&(" "+x+" ").indexOf(" "+n+" ")>-1)})}
+var ks=Object.keys(WIL),kk=ks.filter(has)[0]||null,hit=[];
+(kk?[kk]:ks).forEach(function(k){WIL[k].forEach(function(d){if(has(d))hit.push([k,d])})});
+var dd=null;if(hit.length==1){dd=hit[0][1];kk=kk||hit[0][0]}else if(hit.length>1&&kk){dd=hit[0][1]}
+if(kk)$("kec").value=kk;if(dd)$("desa").value=dd;fillDesa();
+if(kk&&dd){w.className="st ok";w.textContent="Terisi otomatis: Gampong "+dd+", Kec. "+kk+". Periksa kembali bila perlu."}
+else if(kk){w.className="st";w.textContent="Kecamatan "+kk+" terisi. Pilih gampong dari daftar."}
+else{var raw=a.village||a.suburb||a.hamlet||"",kr=(a.subdistrict||a.city_district||a.municipality||"").replace(/^Kecamatan\s+/i,"");if(raw)$("desa").value=raw;if(kr)$("kec").value=kr;fillDesa();w.className="st";w.textContent=(raw||kr)?"Terisi dari peta, mohon periksa kembali.":"Wilayah tidak dikenali. Pilih atau ketik manual."}
+}).catch(function(){w.className="st er";w.textContent="Pengisian otomatis gagal (butuh internet). Pilih atau ketik manual."})}
+var SHEET_URL="https://script.google.com/macros/s/AKfycbwVlEaQJUp2_YzdZbQu0btA0K8lQRVPKCBuBSgKGcQ4WTuLf2p4aiexA8mKecXR7C00/exec",SECRET="Bencana1234",busy=false;
 async function sync(){if(busy||!/^https:\/\/script\.google\.com\//.test(SHEET_URL))return;busy=true;
 for(var r of mem.slice().reverse()){if(r.sent)continue;
-try{var x=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({secret:SECRET},r))});var j=await x.json();if(j.ok){r.sent=true;save()}}catch(e){break}}
+try{var x=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({secret:SECRET},r))});var j=await x.json();if(j.ok){r.sent=true;r.foto="";save()}}catch(e){break}}
 busy=false;if(!$("hist").classList.contains("hide"))render()}
 window.addEventListener("online",sync);
 function pic(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);foto=c.toDataURL("image/jpeg",.7);$("pv").src=foto;$("pv").style.display="block"};im.src=r.result};r.readAsDataURL(f)}
@@ -138,18 +144,17 @@ mem.unshift(r);save();sync();$("cnt").textContent=mem.length;
 ["jenis","lvl","alamat","lat","lng","fas","butuh","ket"].forEach(function(i){$(i).value=""});
 ["mati","luka","hilang","ngungsi","rb","rr"].forEach(function(i){$(i).value=0});
 foto="";$("pv").style.display="none";$("ok").checked=false;$("gst").textContent="Belum dipilih";$("gst").className="st";upd();
-m.className="st ok";m.textContent="✅ Laporan tersimpan. Buka Riwayat untuk mengirim via WhatsApp.";tab(2)};
-function teks(r){return "*LAPORAN BENCANA*\n"+r.jenis+" – "+r.lvl+"\nWaktu: "+r.tgl+" "+r.jam+" ("+r.kond+")\nLokasi: "+(r.alamat?r.alamat+", ":"")+"Desa "+r.desa+", Kec. "+r.kec+(r.lat?"\nTitik: https://www.google.com/maps?q="+r.lat+","+r.lng:"")+"\n\nDampak:\n- Meninggal: "+r.mati+"\n- Luka: "+r.luka+"\n- Hilang: "+r.hilang+"\n- Mengungsi: "+r.ngungsi+" jiwa\n- Rumah rusak berat: "+r.rb+"\n- Rumah rusak ringan/terendam: "+r.rr+(r.fas?"\n- Fasilitas rusak: "+r.fas:"")+(r.butuh?"\n\nKebutuhan mendesak: "+r.butuh:"")+(r.ket?"\nKeterangan: "+r.ket:"")+"\n\nPelapor: "+r.nama+" ("+r.jab+") "+r.wa}
+m.className="st ok";m.textContent="✅ Laporan disimpan dan dikirim otomatis ke petugas.";tab(2)};
 function render(){$("cnt").textContent=mem.length;var L=$("list");if(!mem.length){L.innerHTML='<div class="c st">Belum ada laporan.</div>';return}
-L.innerHTML=mem.map(function(r){return '<div class="c it"><h3>'+esc(r.jenis)+' <span class="badge">'+esc(r.lvl.split(" ")[0])+'</span></h3><div class="m">'+esc(r.tgl)+" "+esc(r.jam)+" · Desa "+esc(r.desa)+", Kec. "+esc(r.kec)+'</div><div class="m">Meninggal '+r.mati+" · Luka "+r.luka+" · Hilang "+r.hilang+" · Mengungsi "+r.ngungsi+'</div><div class="m">'+(r.sent?"✅ Terkirim ke admin":"⏳ Belum terkirim ke admin")+'</div>'+(r.foto?'<img class="pv" style="display:block;max-height:180px" src="'+r.foto+'" alt="Foto">':"")+'<div class="row" style="margin-top:10px"><button class="b sm" data-w="'+r.id+'">💬 Kirim WhatsApp</button><button class="b sm" data-d="'+r.id+'">Hapus</button></div></div>'}).join("")}
+L.innerHTML=mem.map(function(r){return '<div class="c it"><h3>'+esc(r.jenis)+' <span class="badge">'+esc(r.lvl.split(" ")[0])+'</span></h3><div class="m">'+esc(r.tgl)+" "+esc(r.jam)+" · Desa "+esc(r.desa)+", Kec. "+esc(r.kec)+'</div><div class="m">Meninggal '+r.mati+" · Luka "+r.luka+" · Hilang "+r.hilang+" · Mengungsi "+r.ngungsi+'</div><div class="m">'+(r.sent?"✅ Terkirim ke petugas, menunggu verifikasi":"⏳ Belum terkirim, akan dikirim otomatis saat ada internet")+'</div>'+(r.foto?'<img class="pv" style="display:block;max-height:180px" src="'+r.foto+'" alt="Foto">':"")+'<div class="row" style="margin-top:10px">'+(r.sent?"":'<button class="b sm" data-w="'+r.id+'">🔄 Kirim ulang</button>')+'<button class="b sm" data-d="'+r.id+'">Hapus</button></div></div>'}).join("")}
 $("list").onclick=function(e){var w=e.target.getAttribute("data-w"),d=e.target.getAttribute("data-d");
-if(w){var r=mem.filter(function(x){return x.id==w})[0];window.open("https://wa.me/?text="+encodeURIComponent(teks(r)),"_blank")}
+if(w){sync()}
 if(d&&confirm("Hapus laporan ini?")){mem=mem.filter(function(x){return x.id!=d});save();render()}};
 $("clr").onclick=function(){if(mem.length&&confirm("Hapus SEMUA laporan di perangkat ini?")){mem=[];save();render()}};
 $("csv").onclick=function(){if(!mem.length)return;var h=["dibuat","jenis","tgl","jam","lvl","kond","kec","desa","alamat","lat","lng","mati","luka","hilang","ngungsi","rb","rr","fas","butuh","ket","nama","jab","wa"];
 var t=[h.join(",")].concat(mem.map(function(r){return h.map(function(k){var s=String(r[k]==null?"":r[k]).replace(/"/g,'""');return /^[=+\-@]/.test(s)?'"\'' +s+'"':'"'+s+'"'}).join(",")})).join("\n");
 var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="laporan-bencana.csv";a.click()};
-$("cnt").textContent=mem.length;sync();
+$("cnt").textContent=mem.length;sync();$("gps").onclick();
 </script>
 </body>
 </html>
