@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lapor Bencana Desa – Pelaporan Mandiri</title>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--tx:#1d2330;--mut:#5d6575;--bd:#d9d5cf;--pri:#c2410c;--prit:#fff;--ok:#15803d;--er:#b91c1c;--in:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e222b;--tx:#eceef2;--mut:#9aa3b2;--bd:#343a47;--pri:#f97316;--prit:#1a1206;--ok:#4ade80;--er:#f87171;--in:#14171d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1e222b;--tx:#eceef2;--mut:#9aa3b2;--bd:#343a47;--pri:#f97316;--prit:#1a1206;--ok:#4ade80;--er:#f87171;--in:#14171d;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 10px}
+p.s{color:var(--mut);margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}label small{font-weight:400;color:var(--mut)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--in);color:var(--tx);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g label{margin-top:8px}
+.b{display:inline-block;padding:11px 16px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.b.p{background:var(--pri);color:var(--prit);border-color:var(--pri);width:100%;font-size:1.05rem;padding:14px}
+.b.sm{padding:7px 11px;font-size:.88rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.st{font-size:.9rem;color:var(--mut);margin-top:6px}.st.ok{color:var(--ok)}.st.er{color:var(--er)}
+img.pv{max-width:100%;border-radius:10px;margin-top:8px;display:none}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:400}.ck input{width:auto;margin-top:5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--pri);color:var(--prit)}
+.it h3{margin:0 0 4px;font-size:1rem}.it .m{color:var(--mut);font-size:.88rem}
+.hide{display:none}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🆘 Lapor Bencana Desa</h1>
+<p class="s">Untuk personil desa/kecamatan: laporkan kejadian bencana di wilayah Anda secara mandiri. Isi sesingkat dan sejelas mungkin.</p>
+<div class="tabs"><button id="t1" class="on">Buat laporan</button><button id="t2">Riwayat (<span id="cnt">0</span>)</button></div>
+
+<form id="f" class="c" autocomplete="off" onsubmit="return false">
+<h2>Data kejadian</h2>
+<label>Jenis bencana</label>
+<select id="jenis"><option value="">Pilih jenis…</option><option>Banjir</option><option>Tanah Longsor</option><option>Angin</option><option>Kebakaran</option><option>Abrasi</option><option>Lainnya</option></select>
+<div class="g"><div><label>Tanggal kejadian</label><input type="date" id="tgl"></div><div><label>Jam</label><input type="time" id="jam"></div></div>
+<label>Tingkat keparahan</label>
+<select id="lvl"><option value="">Pilih…</option><option>Ringan</option><option>Sedang</option><option>Berat</option><option>Darurat (butuh bantuan segera)</option></select>
+<label>Kondisi saat ini</label>
+<select id="kond"><option>Masih berlangsung</option><option>Sudah mereda</option><option>Sudah selesai/surut</option></select>
+
+<h2 style="margin-top:20px">Lokasi</h2>
+<div class="g"><div><label>Kecamatan</label><input id="kec" list="dkec"></div><div><label>Desa/Gampong</label><input id="desa" list="ddesa"></div></div><datalist id="dkec"></datalist><datalist id="ddesa"></datalist><div class="st" id="wst">Terisi otomatis saat memakai lokasi saya. Bisa dipilih atau diketik manual.</div>
+<label>Dusun/lorong/patokan <small>(boleh dikosongkan)</small></label><input id="alamat">
+<label>Titik koordinat</label>
+<div class="row"><button type="button" class="b" id="gps">📍 Pakai lokasi saya sekarang</button><span class="st" id="gst">Belum dipilih</span></div>
+<div class="g"><div><label>Lintang <small>(lat)</small></label><input id="lat" inputmode="decimal" placeholder="mis. 2.2840"></div><div><label>Bujur <small>(lng)</small></label><input id="lng" inputmode="decimal" placeholder="mis. 97.9200"></div></div>
+<div class="st" id="mapl"></div><div id="mapbox" class="hide"><iframe id="mapf" title="Peta lokasi saat ini" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:260px;border:1px solid var(--bd);border-radius:12px;margin-top:8px"></iframe><div class="st">Peta menunjukkan titik lokasi yang terisi. Jika peta kosong, periksa sinyal internet atau buka tautan di atas.</div></div>
+
+<h2 style="margin-top:20px">Dampak</h2>
+<div class="g">
+<div><label>Meninggal</label><input type="number" min="0" id="mati" value="0"></div>
+<div><label>Luka-luka</label><input type="number" min="0" id="luka" value="0"></div>
+<div><label>Hilang</label><input type="number" min="0" id="hilang" value="0"></div>
+<div><label>Mengungsi (jiwa)</label><input type="number" min="0" id="ngungsi" value="0"></div>
+<div><label>Rumah rusak berat</label><input type="number" min="0" id="rb" value="0"></div>
+<div><label>Rumah rusak ringan/terendam</label><input type="number" min="0" id="rr" value="0"></div>
+</div>
+<label>Fasilitas rusak <small>(jalan, jembatan, sekolah, dll.)</small></label><input id="fas">
+<label>Kebutuhan mendesak <small>(boleh dikosongkan)</small></label><textarea id="butuh" placeholder="Contoh: air bersih, tenda, makanan, selimut, obat-obatan"></textarea>
+<label>Keterangan tambahan <small>(boleh dikosongkan)</small></label><textarea id="ket"></textarea>
+
+<label>Foto kejadian <small>(boleh dikosongkan)</small></label>
+<div class="row"><label class="b" style="margin:0">📷 Ambil foto<input type="file" accept="image/*" capture="environment" id="fc" hidden></label><label class="b" style="margin:0">🖼️ Pilih dari galeri<input type="file" accept="image/*" id="fg" hidden></label></div>
+<div class="st">Foto diperkecil otomatis.</div><img class="pv" id="pv" alt="Pratinjau foto">
+
+<h2 style="margin-top:20px">Pelapor</h2>
+<div class="g"><div><label>Nama pelapor</label><input id="nama"></div><div><label>Jabatan</label><input id="jab" placeholder="Kepala desa, Camat, Linmas…"></div></div>
+<label>Nomor WhatsApp <small>(untuk verifikasi petugas)</small></label><input id="wa" inputmode="tel">
+<input class="hp" tabindex="-1" id="web" aria-hidden="true">
+<label class="ck"><input type="checkbox" id="ok"><span>Saya personil desa/kecamatan yang berwenang dan menyatakan data di atas sesuai kondisi di lapangan.</span></label>
+<div class="st" id="msg"></div>
+<p></p><button type="button" class="b p" id="kirim">Simpan laporan</button>
+</form>
+
+<div id="hist" class="hide">
+<div class="row" style="margin-bottom:12px"><button class="b sm" id="csv">⬇️ Unduh CSV</button><button class="b sm" id="clr">🗑️ Hapus semua</button></div>
+<div id="list"></div>
+<p class="st">Laporan tersimpan di perangkat ini. Setelah menyimpan, kirim ke posko/BPBD lewat tombol WhatsApp atau unduh CSV.</p>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)},KEY="lapor-bencana-v1",foto="";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+var mem=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){$("msg").className="st er";$("msg").textContent="Penyimpanan penuh atau tidak tersedia. Unduh CSV segera."}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tab(n){$("f").classList.toggle("hide",n!=1);$("hist").classList.toggle("hide",n!=2);$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2);if(n==2)render()}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+(function(){var d=new Date();$("tgl").value=d.toISOString().slice(0,10);$("jam").value=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)})();
+function upd(){var a=parseFloat($("lat").value),b=parseFloat($("lng").value),ok=isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180;$("mapl").innerHTML=ok?'<a href="https://www.google.com/maps?q='+a+','+b+'" target="_blank" rel="noopener">Lihat titik di peta ↗</a>':"";$("mapbox").classList.toggle("hide",!ok);if(ok){var d=0.004,u="https://www.openstreetmap.org/export/embed.html?bbox="+[b-d,a-d,b+d,a+d].join("%2C")+"&layer=mapnik&marker="+a+"%2C"+b;if($("mapf").getAttribute("data-u")!==u){$("mapf").setAttribute("data-u",u);$("mapf").src=u}}}
+$("lat").oninput=$("lng").oninput=upd;
+$("gps").onclick=function(){var s=$("gst");if(!navigator.geolocation){s.textContent="Perangkat tidak mendukung GPS";s.className="st er";return}
+s.textContent="Mencari lokasi…";s.className="st";
+navigator.geolocation.getCurrentPosition(function(p){$("lat").value=p.coords.latitude.toFixed(6);$("lng").value=p.coords.longitude.toFixed(6);s.textContent="Lokasi terdeteksi (±"+Math.round(p.coords.accuracy)+" m)";s.className="st ok";upd();autoWil(p.coords.latitude,p.coords.longitude)},function(){s.textContent="Gagal. Izinkan akses lokasi atau isi koordinat manual.";s.className="st er"},{enableHighAccuracy:true,timeout:15000})};
+var WIL={"Pulau Banyak":["Pulau Balai","Pulau Baguk","Teluk Nibung"],"Pulau Banyak Barat":["Haloban","Asantola","Ujung Sialit","Suka Makmur"],"Singkil":["Pasar","Ujung","Pulo Sarok","Kilangan","Kuta Simboling","Teluk Ambun","Rantau Gedang","Teluk Rumbia","Pea Bumbung","Pemuka","Takal Pasir","Selok Aceh","Suka Makmur","Ujung Bawang","Siti Ambia","Suka Damai"],"Singkil Utara":["Gosong Telaga Utara","Gosong Telaga Selatan","Kampung Baru","Ketapang Indah","Gosong Telaga Timur","Gosong Telaga Barat","Telaga Bakti"],"Kuala Baru":["Kuala Baru Laut","Kuala Baru Sungai","Suka Jaya","Kayu Menang"],"Simpang Kanan":["Lipat Kajang","Kain Golong","Kuta Kerangan","Siatas","Pangi","Sukarejo","Ujung Limus","Silatong","Pertabas","Lae Riman","Pakiraman","Kuta Batu","Lae Nipe","Kuta Tinggi","Tuhtuhan","Lae Gecih","Guha","Lae Gambir","Cibubukan","Serasah","Tugan","Tanjung Mas","Lipat Kajang Atas","Sidodadi","Pandan Sari"],"Gunung Meriah":["Tanjung Betik","Penjahitan","Bukit Harapan","Cingkam","Labuhan Kera","Tanah Bara","Rimo","Blok VI Baru","Blok 15","Blok 18","Blok 31","Sidorejo","Suka Makmur","Gunung Lagan","Perangusan","Seping Baru","Sebatang","Tanah Merah","Pertampakan","Pandan Sari","Sanggaberu Silulusan","Tulaan","Tunas Harapan","Lae Butar","Sianjo-Anjo Meriah"],"Kota Baharu":["Lentong","Lapahan Buaya","Butar","Samar Dua","Ladang Bisik","Muara Pea","Sumber Mukti","Mukti Lincer","Danau Bungara"],"Danau Paris":["Lae Balno","Napagaluh","Sikoran","Situbuh-tubuh","Biskang","Sintuban Makmur"],"Suro Makmur":["Suro Makmur","Pangkalan Sulampi","Bulu Sema","Lae Bangun","Alur Linci","Siompin","Ketangkuhan","Keras","Mandumpang","Sirimo Mungkur","Bulu Ara"],"Singkohor":["Singkohor","Lae Sipola","Lae Pinang","Mukti Jaya","Sri Kayu","Pea Jambu"]};
+function nz(s){return String(s||"").toLowerCase().replace(/\b(kecamatan|kec\.?|desa|gampong|kampung|kelurahan|kabupaten|kab\.?)\b/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function fillKec(){$("dkec").innerHTML=Object.keys(WIL).map(function(k){return '<option value="'+k+'">'}).join("")}
+function fillDesa(){var k=Object.keys(WIL).filter(function(x){return nz(x)==nz($("kec").value)})[0],a=k?WIL[k]:[].concat.apply([],Object.keys(WIL).map(function(x){return WIL[x]}));$("ddesa").innerHTML=a.map(function(d){return '<option value="'+d+'">'}).join("")}
+fillKec();fillDesa();$("kec").oninput=$("kec").onchange=fillDesa;
+function autoWil(la,ln){var w=$("wst");w.className="st";w.textContent="Mencari kecamatan dan gampong…";
+fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=id&lat="+la+"&lon="+ln).then(function(r){return r.json()}).then(function(j){var a=j.address||{},v=[a.village,a.hamlet,a.suburb,a.neighbourhood,a.city_district,a.subdistrict,a.municipality,a.county,a.town].map(nz).filter(Boolean),kk=null,dd=null;
+Object.keys(WIL).forEach(function(k){if(!kk&&v.indexOf(nz(k))>-1)kk=k});
+var pool=kk?[kk]:Object.keys(WIL);pool.forEach(function(k){WIL[k].forEach(function(d){if(!dd&&v.indexOf(nz(d))>-1){dd=d;if(!kk)kk=k}})});
+if(!kk&&!dd){var raw=a.village||a.suburb||a.hamlet||"",kr=a.subdistrict||a.city_district||a.municipality||"";if(raw)$("desa").value=raw;if(kr)$("kec").value=kr.replace(/^Kecamatan\s+/i,"");fillDesa();w.className="st";w.textContent=(raw||kr)?"Terisi dari peta, mohon periksa kembali.":"Wilayah tidak dikenali. Pilih atau ketik manual.";return}
+if(kk)$("kec").value=kk;if(dd)$("desa").value=dd;fillDesa();w.className="st ok";w.textContent="Terisi otomatis: "+(dd?"Gampong "+dd+", ":"")+"Kec. "+kk+". Periksa kembali bila perlu."}).catch(function(){w.className="st er";w.textContent="Pengisian otomatis gagal (butuh internet). Pilih atau ketik manual."})}
+var SHEET_URL="https://script.google.com/macros/s/AKfycbwtujwtPOVYvLgqiKehJ8rjeYAUq_Wbufe3gbs3Qj_HVwmggmhmgK8VtPVPmYg8kQvS/exec",SECRET="Bencana1234",busy=false;
+async function sync(){if(busy||!/^https:\/\/script\.google\.com\//.test(SHEET_URL))return;busy=true;
+for(var r of mem.slice().reverse()){if(r.sent)continue;
+try{var x=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({secret:SECRET},r))});var j=await x.json();if(j.ok){r.sent=true;save()}}catch(e){break}}
+busy=false;if(!$("hist").classList.contains("hide"))render()}
+window.addEventListener("online",sync);
+function pic(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);foto=c.toDataURL("image/jpeg",.7);$("pv").src=foto;$("pv").style.display="block"};im.src=r.result};r.readAsDataURL(f)}
+$("fc").onchange=$("fg").onchange=pic;
+function v(i){return $(i).value.trim()}
+$("kirim").onclick=function(){var m=$("msg");m.className="st er";
+if($("web").value)return;
+if(!v("jenis"))return m.textContent="Pilih jenis bencana.";
+if(!v("lvl"))return m.textContent="Pilih tingkat keparahan.";
+if(!v("kec")||!v("desa"))return m.textContent="Isi kecamatan dan desa.";
+if(!v("nama")||!v("jab"))return m.textContent="Isi nama dan jabatan pelapor.";
+if(!v("wa"))return m.textContent="Isi nomor WhatsApp pelapor.";
+if(!$("ok").checked)return m.textContent="Centang pernyataan terlebih dahulu.";
+var r={id:Date.now(),dibuat:new Date().toISOString(),jenis:v("jenis"),tgl:v("tgl"),jam:v("jam"),lvl:v("lvl"),kond:v("kond"),kec:v("kec"),desa:v("desa"),alamat:v("alamat"),lat:v("lat"),lng:v("lng"),mati:v("mati")||0,luka:v("luka")||0,hilang:v("hilang")||0,ngungsi:v("ngungsi")||0,rb:v("rb")||0,rr:v("rr")||0,fas:v("fas"),butuh:v("butuh"),ket:v("ket"),nama:v("nama"),jab:v("jab"),wa:v("wa"),foto:foto};
+mem.unshift(r);save();sync();$("cnt").textContent=mem.length;
+["jenis","lvl","alamat","lat","lng","fas","butuh","ket"].forEach(function(i){$(i).value=""});
+["mati","luka","hilang","ngungsi","rb","rr"].forEach(function(i){$(i).value=0});
+foto="";$("pv").style.display="none";$("ok").checked=false;$("gst").textContent="Belum dipilih";$("gst").className="st";upd();
+m.className="st ok";m.textContent="✅ Laporan tersimpan. Buka Riwayat untuk mengirim via WhatsApp.";tab(2)};
+function teks(r){return "*LAPORAN BENCANA*\n"+r.jenis+" – "+r.lvl+"\nWaktu: "+r.tgl+" "+r.jam+" ("+r.kond+")\nLokasi: "+(r.alamat?r.alamat+", ":"")+"Desa "+r.desa+", Kec. "+r.kec+(r.lat?"\nTitik: https://www.google.com/maps?q="+r.lat+","+r.lng:"")+"\n\nDampak:\n- Meninggal: "+r.mati+"\n- Luka: "+r.luka+"\n- Hilang: "+r.hilang+"\n- Mengungsi: "+r.ngungsi+" jiwa\n- Rumah rusak berat: "+r.rb+"\n- Rumah rusak ringan/terendam: "+r.rr+(r.fas?"\n- Fasilitas rusak: "+r.fas:"")+(r.butuh?"\n\nKebutuhan mendesak: "+r.butuh:"")+(r.ket?"\nKeterangan: "+r.ket:"")+"\n\nPelapor: "+r.nama+" ("+r.jab+") "+r.wa}
+function render(){$("cnt").textContent=mem.length;var L=$("list");if(!mem.length){L.innerHTML='<div class="c st">Belum ada laporan.</div>';return}
+L.innerHTML=mem.map(function(r){return '<div class="c it"><h3>'+esc(r.jenis)+' <span class="badge">'+esc(r.lvl.split(" ")[0])+'</span></h3><div class="m">'+esc(r.tgl)+" "+esc(r.jam)+" · Desa "+esc(r.desa)+", Kec. "+esc(r.kec)+'</div><div class="m">Meninggal '+r.mati+" · Luka "+r.luka+" · Hilang "+r.hilang+" · Mengungsi "+r.ngungsi+'</div><div class="m">'+(r.sent?"✅ Terkirim ke admin":"⏳ Belum terkirim ke admin")+'</div>'+(r.foto?'<img class="pv" style="display:block;max-height:180px" src="'+r.foto+'" alt="Foto">':"")+'<div class="row" style="margin-top:10px"><button class="b sm" data-w="'+r.id+'">💬 Kirim WhatsApp</button><button class="b sm" data-d="'+r.id+'">Hapus</button></div></div>'}).join("")}
+$("list").onclick=function(e){var w=e.target.getAttribute("data-w"),d=e.target.getAttribute("data-d");
+if(w){var r=mem.filter(function(x){return x.id==w})[0];window.open("https://wa.me/?text="+encodeURIComponent(teks(r)),"_blank")}
+if(d&&confirm("Hapus laporan ini?")){mem=mem.filter(function(x){return x.id!=d});save();render()}};
+$("clr").onclick=function(){if(mem.length&&confirm("Hapus SEMUA laporan di perangkat ini?")){mem=[];save();render()}};
+$("csv").onclick=function(){if(!mem.length)return;var h=["dibuat","jenis","tgl","jam","lvl","kond","kec","desa","alamat","lat","lng","mati","luka","hilang","ngungsi","rb","rr","fas","butuh","ket","nama","jab","wa"];
+var t=[h.join(",")].concat(mem.map(function(r){return h.map(function(k){var s=String(r[k]==null?"":r[k]).replace(/"/g,'""');return /^[=+\-@]/.test(s)?'"\'' +s+'"':'"'+s+'"'}).join(",")})).join("\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="laporan-bencana.csv";a.click()};
+$("cnt").textContent=mem.length;sync();
+</script>
+</body>
+</html>
